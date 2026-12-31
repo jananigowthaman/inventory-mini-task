@@ -31,3 +31,4 @@ This folder maintains an exact, chronological record of every prompt used during
 | 010 | [`010-biller-pos-only-and-counter-assignment.md`](./010-biller-pos-only-and-counter-assignment.md) | Biller-only POS mode without sidebar, strict POS route isolation, and Super Admin counter assignment per biller |
 | 011 | [`011-readme-and-full-verification.md`](./011-readme-and-full-verification.md) | Complete README with installation steps, project overview, and full end-to-end verification |
 | 012 | [`012-default-image-invoice-next-order-4col-pos.md`](./012-default-image-invoice-next-order-4col-pos.md) | Remove seeded SVG product images in favor of single default placeholder, redirect billing to invoice with Next Order button, and 4 products per row in POS |
+| 013 | [`013-resolve-readme-conflict-and-update.md`](./013-resolve-readme-conflict-and-update.md) | Resolve README.md merge conflict and update with existing structure plus all additionally implemented features |
