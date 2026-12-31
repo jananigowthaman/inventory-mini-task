@@ -53,7 +53,7 @@ class WebPagesTest extends TestCase
 
         $order = Order::firstOrFail();
         $this->assertSame($admin->id, $order->biller_id);
-        $response->assertRedirect(route('orders.show', $order));
+        $response->assertRedirect(route('orders.invoice', $order));
         $this->get(route('orders.show', $order))->assertOk()->assertSee($admin->name);
         $this->get(route('orders.invoice', $order))->assertOk()->assertSee($admin->name);
     }
