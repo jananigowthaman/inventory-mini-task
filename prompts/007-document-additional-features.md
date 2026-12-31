@@ -1,0 +1,1 @@
+and add this all additional features ap[rt from that master prompt these are the additional features added so make it documented as additional features implemented and the prompted additionaly i have used also should be documented inside that prompts

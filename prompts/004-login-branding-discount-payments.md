@@ -1,0 +1,1 @@
+no need like the login details there and only Retail Store not mention name like apex and need eye icon for the password in login only that login form in the login page and need the cash discount and partial pending that all features also implment in the pos and update correctly

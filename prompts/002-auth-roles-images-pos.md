@@ -1,0 +1,1 @@
+need image for the products and in pos also neet ui also and need the login with roles and resposiblity and access and need the superadmin biller and manager with correct sidebar chcks create and edit video del and all everything and need login logout and like wise and in sale over all show the biller with that that order details like wise correct flow
