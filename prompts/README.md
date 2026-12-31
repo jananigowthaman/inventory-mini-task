@@ -27,3 +27,7 @@ This folder maintains an exact, chronological record of every prompt used during
 | 006 | [`006-default-no-image.md`](./006-default-no-image.md) | Single default `"No Image"` placeholder when a product has no image |
 | 007 | [`007-document-additional-features.md`](./007-document-additional-features.md) | Document all additional features beyond the Master Prompt in README.md and prompts/README.md |
 | 008 | [`008-remove-pos-preset-buttons.md`](./008-remove-pos-preset-buttons.md) | Remove Exact / 50% / Pending quick preset buttons from POS billing cart |
+| 009 | [`009-deep-brown-ui-theme.md`](./009-deep-brown-ui-theme.md) | Deep brown primary theme, Plus Jakarta Sans 400 weight, 5–10px border radius, gradient buttons, and responsive UI |
+| 010 | [`010-biller-pos-only-and-counter-assignment.md`](./010-biller-pos-only-and-counter-assignment.md) | Biller-only POS mode without sidebar, strict POS route isolation, and Super Admin counter assignment per biller |
+| 011 | [`011-readme-and-full-verification.md`](./011-readme-and-full-verification.md) | Complete README with installation steps, project overview, and full end-to-end verification |
+| 012 | [`012-default-image-invoice-next-order-4col-pos.md`](./012-default-image-invoice-next-order-4col-pos.md) | Remove seeded SVG product images in favor of single default placeholder, redirect billing to invoice with Next Order button, and 4 products per row in POS |

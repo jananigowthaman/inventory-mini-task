@@ -59,8 +59,22 @@
                                 @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
 
-                            <div class="col-md-6 d-flex align-items-end">
-                                <div class="form-check form-switch mb-2">
+                            <div class="col-md-6">
+                                <label for="billing_counter_id" class="form-label fw-medium">Assigned Billing Counter</label>
+                                <select name="billing_counter_id" id="billing_counter_id" class="form-select @error('billing_counter_id') is-invalid @enderror">
+                                    <option value="">-- No Assigned Counter --</option>
+                                    @foreach ($counters as $counter)
+                                        <option value="{{ $counter->id }}" {{ old('billing_counter_id', $user->billing_counter_id) == $counter->id ? 'selected' : '' }}>
+                                            {{ $counter->name }} ({{ $counter->counter_code }}) {{ !$counter->is_active ? '[INACTIVE]' : '' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div class="form-text">Auto-selected when this biller logs in to POS.</div>
+                                @error('billing_counter_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+
+                            <div class="col-md-6 d-flex align-items-center">
+                                <div class="form-check form-switch mt-3">
                                     <input class="form-check-input" type="checkbox" name="is_active" value="1" id="is_active"
                                         {{ old('is_active', $user->is_active) ? 'checked' : '' }}
                                         {{ $user->id === auth()->id() ? 'disabled' : '' }}>

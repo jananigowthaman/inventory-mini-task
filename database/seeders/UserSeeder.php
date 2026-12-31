@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\BillingCounter;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -10,6 +11,9 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        $counter1Id = BillingCounter::where('counter_code', 'CTR-001')->value('id');
+        $counter2Id = BillingCounter::where('counter_code', 'CTR-002')->value('id');
+
         $users = [
             [
                 'name' => 'Super Admin',
@@ -17,6 +21,7 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => User::ROLE_SUPERADMIN,
                 'is_active' => true,
+                'billing_counter_id' => null,
             ],
             [
                 'name' => 'Store Manager',
@@ -24,6 +29,7 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => User::ROLE_MANAGER,
                 'is_active' => true,
+                'billing_counter_id' => null,
             ],
             [
                 'name' => 'Ravi Biller',
@@ -31,6 +37,7 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => User::ROLE_BILLER,
                 'is_active' => true,
+                'billing_counter_id' => $counter1Id,
             ],
             [
                 'name' => 'Kavya Biller',
@@ -38,14 +45,19 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => User::ROLE_BILLER,
                 'is_active' => true,
+                'billing_counter_id' => $counter2Id,
             ],
         ];
 
-        foreach ($users as $user) {
-            User::firstOrCreate(
-                ['email' => $user['email']],
-                $user
+        foreach ($users as $userData) {
+            $user = User::firstOrCreate(
+                ['email' => $userData['email']],
+                $userData
             );
+
+            if ($user->billing_counter_id === null && $userData['billing_counter_id'] !== null) {
+                $user->update(['billing_counter_id' => $userData['billing_counter_id']]);
+            }
         }
     }
 }

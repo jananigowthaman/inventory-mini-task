@@ -53,14 +53,17 @@ class OrderController extends Controller
         return view('orders.index', compact('orders', 'customers', 'counters', 'billers', 'search', 'customerId', 'counterId', 'billerId'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         $counters = BillingCounter::orderByDesc('is_active')->orderBy('name')->get();
         $customers = Customer::orderBy('name')->get(['id', 'name', 'email']);
         $products = Product::orderBy('name')->get(['id', 'name', 'code', 'image', 'price', 'tax_percentage', 'stock_quantity']);
         $threshold = $this->inventoryService->getLowStockThreshold();
+        $user = $request->user();
+        $assignedCounterId = $user?->billing_counter_id;
+        $assignedCounter = $user?->billingCounter;
 
-        return view('orders.create', compact('counters', 'customers', 'products', 'threshold'));
+        return view('orders.create', compact('counters', 'customers', 'products', 'threshold', 'assignedCounterId', 'assignedCounter'));
     }
 
     public function store(StoreOrderRequest $request): RedirectResponse
@@ -72,7 +75,7 @@ class OrderController extends Controller
             );
 
             return redirect()
-                ->route('orders.show', $order)
+                ->route('orders.invoice', $order)
                 ->with('success', "Order {$order->order_number} created successfully! Confirmation job queued.");
         } catch (InsufficientStockException $e) {
             return back()

@@ -40,6 +40,7 @@
                     <tr>
                         <th>User</th>
                         <th>Role</th>
+                        <th>Assigned Counter</th>
                         <th>Status</th>
                         <th class="text-center">Orders Billed</th>
                         <th class="text-end">Total Sales</th>
@@ -60,6 +61,13 @@
                             </td>
                             <td>
                                 <span class="badge {{ $user->roleBadgeClass() }}">{{ $user->roleLabel() }}</span>
+                            </td>
+                            <td>
+                                @if ($user->billingCounter)
+                                    <span class="badge badge-soft-primary">{{ $user->billingCounter->name }} ({{ $user->billingCounter->counter_code }})</span>
+                                @else
+                                    <span class="text-muted small">—</span>
+                                @endif
                             </td>
                             <td>
                                 @if ($user->is_active)
@@ -90,7 +98,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center py-5 text-muted">
+                            <td colspan="7" class="text-center py-5 text-muted">
                                 No users found.
                             </td>
                         </tr>

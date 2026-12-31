@@ -1,0 +1,1 @@
+instead that prduct images remove all that and place the default image one for all if no images uploaded for that product and in billing for after placing a order need the invoice view then next order and in pos need the 4 products per row

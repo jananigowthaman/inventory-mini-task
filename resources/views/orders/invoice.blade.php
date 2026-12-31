@@ -5,11 +5,16 @@
 @section('page_subtitle', $order->order_number)
 
 @section('topbar_actions')
-    <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">
+    <button type="button" onclick="window.print()" class="btn btn-outline-primary btn-sm">
         <i class="bi bi-printer me-1"></i> Print Invoice
     </button>
-    <a href="{{ route('orders.show', $order) }}" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-arrow-left me-1"></i> Order Details
+    @if (! auth()->user()->isBiller())
+        <a href="{{ route('orders.show', $order) }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-receipt me-1"></i> Order Details
+        </a>
+    @endif
+    <a href="{{ route('orders.create') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i> Next Order
     </a>
 @endsection
 
@@ -23,17 +28,17 @@
                     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-4 border-bottom">
                         <div>
                             <div class="d-flex align-items-center gap-2 mb-2">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded-2 text-white" style="width: 36px; height: 36px; background-color: #172B4D;">
+                                <span class="d-inline-flex align-items-center justify-content-center text-white" style="width: 36px; height: 36px; border-radius: 8px; background: linear-gradient(135deg, #6E422C 0%, #4A2C1D 100%);">
                                     <i class="bi bi-shop"></i>
                                 </span>
-                                <h2 class="h4 fw-bold mb-0" style="color: #172B4D;">{{ config('inventory.store_name', 'Retail Store') }}</h2>
+                                <h2 class="h4 fw-bold mb-0" style="color: var(--brand-primary-dark);">{{ config('inventory.store_name', 'Retail Store') }}</h2>
                             </div>
                             <div class="text-muted small">{{ config('inventory.store_address') }}</div>
                             <div class="text-muted small">Phone: {{ config('inventory.store_phone') }}</div>
                         </div>
                         <div class="text-md-end">
                             <div class="text-uppercase fw-bold small text-muted">Tax Invoice</div>
-                            <div class="fs-5 fw-bold" style="color: #172B4D;">{{ $order->order_number }}</div>
+                            <div class="fs-5 fw-bold" style="color: var(--brand-primary-dark);">{{ $order->order_number }}</div>
                             <div class="small text-muted">Date: {{ $order->created_at->format('d M Y, h:i A') }}</div>
                             <span class="badge {{ $order->paymentStatusBadgeClass() }} mt-1 text-uppercase">{{ $order->payment_status }}</span>
                         </div>
@@ -107,8 +112,8 @@
                                     </tr>
                                 @endif
                                 <tr class="border-top">
-                                    <td class="fw-bold fs-5 pt-2" style="color: #172B4D;">Grand Total</td>
-                                    <td class="text-end fw-bold fs-5 pt-2" style="color: #172B4D;">{{ $currency }}{{ number_format((float) $order->grand_total, 2) }}</td>
+                                    <td class="fw-bold fs-5 pt-2" style="color: var(--brand-primary-dark);">Grand Total</td>
+                                    <td class="text-end fw-bold fs-5 pt-2" style="color: var(--brand-primary-dark);">{{ $currency }}{{ number_format((float) $order->grand_total, 2) }}</td>
                                 </tr>
                                 <tr>
                                     <td class="text-muted small pt-2">Paid ({{ strtoupper($order->payment_method) }})</td>

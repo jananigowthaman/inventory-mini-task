@@ -22,6 +22,11 @@
                 <div class="card-body">
                     <div class="text-muted small">Assigned Role</div>
                     <div class="mt-2"><span class="badge {{ $user->roleBadgeClass() }} fs-6">{{ $user->roleLabel() }}</span></div>
+                    @if ($user->billingCounter)
+                        <div class="text-muted small mt-2">
+                            Counter: <span class="badge badge-soft-primary">{{ $user->billingCounter->name }} ({{ $user->billingCounter->counter_code }})</span>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

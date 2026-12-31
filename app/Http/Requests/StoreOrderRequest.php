@@ -12,6 +12,16 @@ class StoreOrderRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $user = $this->user();
+        if ($user && $user->isBiller() && $user->billing_counter_id) {
+            $this->merge([
+                'billing_counter_id' => $user->billing_counter_id,
+            ]);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */

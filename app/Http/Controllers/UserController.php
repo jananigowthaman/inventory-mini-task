@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
+use App\Models\BillingCounter;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ class UserController extends Controller
         $role = trim((string) $request->query('role', ''));
 
         $users = User::query()
+            ->with('billingCounter')
             ->withCount('orders')
             ->withSum('orders as total_sales', 'grand_total')
             ->when($search !== '', function ($query) use ($search) {
@@ -37,8 +39,9 @@ class UserController extends Controller
     public function create(): View
     {
         $roles = User::roles();
+        $counters = BillingCounter::orderByDesc('is_active')->orderBy('name')->get();
 
-        return view('users.create', compact('roles'));
+        return view('users.create', compact('roles', 'counters'));
     }
 
     public function store(StoreUserRequest $request): RedirectResponse
@@ -55,6 +58,7 @@ class UserController extends Controller
 
     public function show(User $user): View
     {
+        $user->load('billingCounter');
         $orders = $user->orders()
             ->with(['customer', 'billingCounter'])
             ->withCount('items')
@@ -73,8 +77,9 @@ class UserController extends Controller
     public function edit(User $user): View
     {
         $roles = User::roles();
+        $counters = BillingCounter::orderByDesc('is_active')->orderBy('name')->get();
 
-        return view('users.edit', compact('user', 'roles'));
+        return view('users.edit', compact('user', 'roles', 'counters'));
     }
 
     public function update(UpdateUserRequest $request, User $user): RedirectResponse

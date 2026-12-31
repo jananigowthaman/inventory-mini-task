@@ -71,7 +71,7 @@ class AuthController extends Controller
     private function redirectByRole(User $user): RedirectResponse
     {
         if ($user->isBiller()) {
-            return redirect()->intended(route('orders.create'));
+            return redirect()->route('orders.create');
         }
 
         return redirect()->intended(route('dashboard'));

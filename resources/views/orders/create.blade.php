@@ -6,26 +6,28 @@
 
 @section('topbar_actions')
     <span class="badge {{ auth()->user()->roleBadgeClass() }} px-2 py-2">
-        <i class="bi bi-person-badge me-1"></i> Biller: {{ auth()->user()->name }}
+        <i class="bi bi-person-badge me-1"></i> {{ auth()->user()->name }}
     </span>
-    <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-bag-check me-1"></i> {{ auth()->user()->isBiller() ? 'My Orders' : 'All Orders' }}
-    </a>
+    @if (! auth()->user()->isBiller())
+        <a href="{{ route('orders.index') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-bag-check me-1"></i> All Orders
+        </a>
+    @endif
 @endsection
 
 @push('styles')
 <style>
     .pos-product-card {
-        border: 1px solid #E2E8F0;
-        border-radius: 12px;
+        border: 1px solid var(--brand-border);
+        border-radius: 10px;
         overflow: hidden;
         background: #FFFFFF;
         transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
         cursor: pointer;
     }
     .pos-product-card:hover:not(.pos-out) {
-        border-color: #2563EB;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+        border-color: var(--brand-primary);
+        box-shadow: 0 4px 12px rgba(74, 44, 29, 0.14);
         transform: translateY(-1px);
     }
     .pos-product-card.pos-out {
@@ -34,8 +36,8 @@
     }
     .pos-img-wrap {
         position: relative;
-        height: 112px;
-        background: #F8FAFC;
+        height: 96px;
+        background: #FAF6F2;
         overflow: hidden;
         display: flex;
         align-items: center;
@@ -58,8 +60,13 @@
         height: 36px;
         object-fit: cover;
         border-radius: 6px;
-        border: 1px solid #E2E8F0;
+        border: 1px solid var(--brand-border);
         flex-shrink: 0;
+    }
+    .add-to-cart-btn {
+        width: 30px;
+        height: 30px;
+        padding: 0;
     }
     .pos-cart-panel {
         position: sticky;
@@ -93,7 +100,7 @@
                             @foreach ($products as $product)
                                 @php($isOut = $product->stock_quantity === 0)
                                 @php($isLow = ! $isOut && $product->stock_quantity < $threshold)
-                                <div class="col-6 col-md-4 product-card-col" data-search="{{ strtolower($product->name . ' ' . $product->code) }}">
+                                <div class="col-6 col-sm-4 col-md-3 product-card-col" data-search="{{ strtolower($product->name . ' ' . $product->code) }}">
                                     <div class="pos-product-card h-100 d-flex flex-column {{ $isOut ? 'pos-out' : '' }}"
                                          data-id="{{ $product->id }}"
                                          data-disabled="{{ $isOut ? '1' : '0' }}">
@@ -143,19 +150,39 @@
                         </div>
                         <div class="card-body p-3">
                             <div class="mb-2">
-                                <label for="billing_counter_id" class="form-label fw-medium small mb-1">Billing Counter <span class="text-danger">*</span></label>
-                                <select name="billing_counter_id" id="billing_counter_id" class="form-select form-select-sm @error('billing_counter_id') is-invalid @enderror" required>
-                                    <option value="">-- Select Billing Counter --</option>
-                                    @foreach ($counters as $counter)
-                                        <option value="{{ $counter->id }}"
-                                            {{ old('billing_counter_id') == $counter->id ? 'selected' : '' }}
-                                            {{ !$counter->is_active ? 'disabled' : '' }}>
-                                            {{ $counter->name }} ({{ $counter->counter_code }})
-                                            {{ $counter->location ? '— ' . $counter->location : '' }}
-                                            {{ !$counter->is_active ? '[INACTIVE]' : '' }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <label for="billing_counter_id" class="form-label fw-medium small mb-1">
+                                    Billing Counter <span class="text-danger">*</span>
+                                    @if (auth()->user()->isBiller() && $assignedCounterId)
+                                        <span class="badge badge-soft-primary ms-1" style="font-size: 0.65rem;">Assigned</span>
+                                    @endif
+                                </label>
+                                @if (auth()->user()->isBiller() && $assignedCounterId)
+                                    <input type="hidden" name="billing_counter_id" value="{{ $assignedCounterId }}">
+                                    <select id="billing_counter_id" class="form-select form-select-sm" disabled>
+                                        @foreach ($counters as $counter)
+                                            @if ($counter->id == $assignedCounterId)
+                                                <option value="{{ $counter->id }}" selected>
+                                                    {{ $counter->name }} ({{ $counter->counter_code }})
+                                                    {{ $counter->location ? '— ' . $counter->location : '' }}
+                                                    {{ !$counter->is_active ? '[INACTIVE]' : '' }}
+                                                </option>
+                                            @endif
+                                        @endforeach
+                                    </select>
+                                @else
+                                    <select name="billing_counter_id" id="billing_counter_id" class="form-select form-select-sm @error('billing_counter_id') is-invalid @enderror" required>
+                                        <option value="">-- Select Billing Counter --</option>
+                                        @foreach ($counters as $counter)
+                                            <option value="{{ $counter->id }}"
+                                                {{ old('billing_counter_id', $assignedCounterId) == $counter->id ? 'selected' : '' }}
+                                                {{ !$counter->is_active ? 'disabled' : '' }}>
+                                                {{ $counter->name }} ({{ $counter->counter_code }})
+                                                {{ $counter->location ? '— ' . $counter->location : '' }}
+                                                {{ !$counter->is_active ? '[INACTIVE]' : '' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                @endif
                             </div>
 
                             <div class="mb-2">

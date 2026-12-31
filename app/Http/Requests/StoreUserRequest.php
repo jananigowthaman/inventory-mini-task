@@ -24,6 +24,7 @@ class StoreUserRequest extends FormRequest
             'password' => ['required', 'string', 'min:6', 'confirmed'],
             'role' => ['required', Rule::in(array_keys(User::roles()))],
             'is_active' => ['nullable', 'boolean'],
+            'billing_counter_id' => ['nullable', 'integer', 'exists:billing_counters,id'],
         ];
     }
 

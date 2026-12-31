@@ -77,8 +77,9 @@ class DiscountAndPaymentTest extends TestCase
         $this->assertSame('40.00', (string) $partialOrder->paid_amount);
         $this->assertSame('60.00', (string) $partialOrder->due_amount);
 
-        // Record remaining 60 payment via UPI
-        $this->actingAs($biller)->post(route('orders.payments.store', $partialOrder), [
+        // Record remaining 60 payment via UPI (performed by Manager/SuperAdmin on order detail)
+        $manager = User::factory()->create(['role' => User::ROLE_MANAGER, 'is_active' => true]);
+        $this->actingAs($manager)->post(route('orders.payments.store', $partialOrder), [
             'payment_amount' => '60.00',
             'payment_method' => 'upi',
             'notes' => 'Settled remaining balance',

@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Services\InventoryService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -15,9 +16,13 @@ class DashboardController extends Controller
         private readonly InventoryService $inventoryService,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $user = $request->user();
+        if ($user->isBiller()) {
+            return redirect()->route('orders.create');
+        }
+
         $threshold = $this->inventoryService->getLowStockThreshold();
 
         $ordersQuery = Order::query()

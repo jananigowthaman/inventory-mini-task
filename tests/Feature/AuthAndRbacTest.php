@@ -81,13 +81,16 @@ class AuthAndRbacTest extends TestCase
         ])->assertRedirect();
         $biller2Order = Order::firstOrFail();
 
-        // Biller 1 checks permissions
+        // Biller 1 checks permissions: POS-only access, no sidebar, no backoffice pages
         $this->actingAs($biller1);
-        $this->get(route('orders.create'))->assertOk();
-        $this->get(route('products.index'))->assertOk();
-        $this->get(route('customers.index'))->assertOk();
+        $posResponse = $this->get(route('orders.create'))->assertOk();
+        $posResponse->assertDontSee('class="sidebar"', false);
+        $this->get(route('dashboard'))->assertRedirect(route('orders.create'));
 
         // Forbidden routes for biller
+        $this->get(route('orders.index'))->assertForbidden();
+        $this->get(route('products.index'))->assertForbidden();
+        $this->get(route('customers.index'))->assertForbidden();
         $this->get(route('products.create'))->assertForbidden();
         $this->get(route('products.edit', $product))->assertForbidden();
         $this->delete(route('products.destroy', $product))->assertForbidden();
@@ -99,6 +102,51 @@ class AuthAndRbacTest extends TestCase
         // Cannot view another biller's order or invoice
         $this->get(route('orders.show', $biller2Order))->assertForbidden();
         $this->get(route('orders.invoice', $biller2Order))->assertForbidden();
+    }
+
+    public function test_superadmin_can_assign_counter_to_biller_and_pos_enforces_it(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_SUPERADMIN, 'is_active' => true]);
+        $counter1 = BillingCounter::factory()->create(['name' => 'Counter A', 'is_active' => true]);
+        $counter2 = BillingCounter::factory()->create(['name' => 'Counter B', 'is_active' => true]);
+        $biller = User::factory()->create(['role' => User::ROLE_BILLER, 'is_active' => true]);
+        $product = Product::factory()->create(['stock_quantity' => 10, 'price' => 50, 'tax_percentage' => 0]);
+
+        // Superadmin assigns Counter A to the biller
+        $this->actingAs($admin)->put(route('users.update', $biller), [
+            'name' => $biller->name,
+            'email' => $biller->email,
+            'role' => User::ROLE_BILLER,
+            'is_active' => '1',
+            'billing_counter_id' => $counter1->id,
+        ])->assertRedirect(route('users.show', $biller));
+
+        $biller->refresh();
+        $this->assertSame($counter1->id, $biller->billing_counter_id);
+
+        // Biller sees Counter A locked/selected on POS
+        $this->actingAs($biller)
+            ->get(route('orders.create'))
+            ->assertOk()
+            ->assertSee('Counter A')
+            ->assertDontSee('Counter B');
+
+        // Even if another counter ID is submitted, server enforces assigned Counter A and redirects to invoice
+        $response = $this->actingAs($biller)->post(route('orders.store'), [
+            'customer' => ['name' => 'Walk In', 'email' => 'walkin@example.com'],
+            'billing_counter_id' => $counter2->id,
+            'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ]);
+
+        $order = Order::latest('id')->firstOrFail();
+        $response->assertRedirect(route('orders.invoice', $order));
+        $this->assertSame($counter1->id, $order->billing_counter_id);
+
+        // Invoice page renders cleanly with Next Order button
+        $this->actingAs($biller)
+            ->get(route('orders.invoice', $order))
+            ->assertOk()
+            ->assertSee('Next Order');
     }
 
     public function test_manager_can_access_sales_overview_and_inventory_but_not_users(): void

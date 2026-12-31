@@ -13,7 +13,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'Rice',
                 'code' => 'RICE-001',
-                'image' => 'products/rice.svg',
+                'image' => null,
                 'price' => '60.00',
                 'tax_percentage' => '5.00',
                 'stock_quantity' => 50,
@@ -21,7 +21,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'Sugar',
                 'code' => 'SUGAR-002',
-                'image' => 'products/sugar.svg',
+                'image' => null,
                 'price' => '45.00',
                 'tax_percentage' => '5.00',
                 'stock_quantity' => 40,
@@ -29,7 +29,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'Cooking Oil',
                 'code' => 'OIL-003',
-                'image' => 'products/cooking-oil.svg',
+                'image' => null,
                 'price' => '160.00',
                 'tax_percentage' => '12.00',
                 'stock_quantity' => 8, // Low stock
@@ -37,7 +37,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'Wheat Flour',
                 'code' => 'FLOUR-004',
-                'image' => 'products/wheat-flour.svg',
+                'image' => null,
                 'price' => '55.00',
                 'tax_percentage' => '5.00',
                 'stock_quantity' => 35,
@@ -45,7 +45,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'Soap',
                 'code' => 'SOAP-005',
-                'image' => 'products/soap.svg',
+                'image' => null,
                 'price' => '35.00',
                 'tax_percentage' => '18.00',
                 'stock_quantity' => 6, // Low stock
@@ -53,7 +53,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'Milk',
                 'code' => 'MILK-006',
-                'image' => 'products/milk.svg',
+                'image' => null,
                 'price' => '28.00',
                 'tax_percentage' => '0.00',
                 'stock_quantity' => 60,
@@ -61,7 +61,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'Biscuits',
                 'code' => 'BISC-007',
-                'image' => 'products/biscuits.svg',
+                'image' => null,
                 'price' => '25.00',
                 'tax_percentage' => '12.00',
                 'stock_quantity' => 9, // Low stock
@@ -69,7 +69,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'Tea Powder',
                 'code' => 'TEA-008',
-                'image' => 'products/tea-powder.svg',
+                'image' => null,
                 'price' => '120.00',
                 'tax_percentage' => '5.00',
                 'stock_quantity' => 24,
@@ -77,16 +77,10 @@ class ProductSeeder extends Seeder
         ];
 
         foreach ($products as $product) {
-            $existing = Product::where('code', $product['code'])->first();
-
-            if ($existing) {
-                // Attach default artwork if no image was set yet (repeatable without overwriting stock/edits)
-                if (! $existing->image) {
-                    $existing->update(['image' => $product['image']]);
-                }
-            } else {
-                Product::create($product);
-            }
+            Product::firstOrCreate(
+                ['code' => $product['code']],
+                $product
+            );
         }
     }
 }
